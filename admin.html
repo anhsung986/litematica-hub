@@ -5,24 +5,74 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quản trị - Litematica Vault</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style id="dynamicThemeStyle">
+    :root {
+      --bg-page: #effaf5;
+      --bg-card: #ffffff;
+      --bg-card-footer: #e6f4ee;
+      --border-color: #a7d7c5;
+      --accent-color: #0d9488;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: #0f172a;
+    }
+
+    .themed-surface {
+      background-color: var(--bg-page);
+      border-color: var(--border-color);
+    }
+
+    .themed-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+    }
+
+    .themed-card-footer {
+      background-color: var(--bg-card-footer);
+      border-color: var(--border-color);
+    }
+
+    .themed-accent-btn {
+      background-color: var(--accent-color);
+      color: #ffffff;
+    }
+
+    .themed-accent-btn:hover {
+      filter: brightness(0.92);
+    }
+
+    .themed-accent-badge {
+      background-color: color-mix(in srgb, var(--accent-color) 15%, transparent);
+      color: var(--accent-color);
+      border-color: color-mix(in srgb, var(--accent-color) 32%, transparent);
+    }
+
+    .themed-focus:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 22%, transparent);
+    }
+  </style>
 </head>
-<body class="bg-white text-slate-900 min-h-screen font-sans">
+<body class="min-h-screen font-sans">
 
   <!-- Header -->
-  <header class="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-20">
+  <header class="border-b themed-surface/95 backdrop-blur sticky top-0 z-20">
     <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-emerald-600/10 border border-emerald-600/30 flex items-center justify-center text-emerald-700 font-bold">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center font-bold border themed-accent-badge">
           A
         </div>
         <div>
           <h1 class="text-lg font-bold tracking-tight text-slate-900">Quản trị Litematica Vault</h1>
-          <p class="text-xs text-slate-500">Tải lên, sửa và xóa công trình trực tiếp qua GitHub API</p>
+          <p class="text-xs text-slate-600">Tải lên, sửa, xóa và tùy chỉnh màu trực tiếp qua GitHub API</p>
         </div>
       </div>
 
       <a href="index.html"
-        class="px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+        class="px-3.5 py-2 rounded-lg text-sm font-medium themed-card text-slate-800 border transition hover:brightness-95">
         ← Xem trang chính
       </a>
     </div>
@@ -31,27 +81,27 @@
   <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
 
     <!-- Cấu hình Token -->
-    <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+    <section class="themed-card border rounded-2xl p-6 space-y-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-semibold text-slate-900">Kết nối GitHub</h2>
-          <p class="text-xs text-slate-500">
-            Username & Repo đọc từ <code class="bg-slate-100 px-1.5 py-0.5 rounded">.env</code>:
+          <p class="text-xs text-slate-600">
+            Username & Repo đọc từ <code class="themed-surface px-1.5 py-0.5 rounded border">.env</code>:
             <strong id="envRepoLabel" class="text-slate-800">Đang kiểm tra...</strong>
           </p>
         </div>
-        <span id="authStatus" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Chưa kết nối</span>
+        <span id="authStatus" class="text-xs px-2.5 py-1 rounded-full themed-card-footer text-slate-700 border">Chưa kết nối</span>
       </div>
 
-      <div class="grid md:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+      <div class="grid md:grid-cols-3 gap-3 themed-card-footer p-4 rounded-xl border">
         <div class="md:col-span-2">
-          <label class="block text-xs text-slate-600 mb-1">Personal Access Token (lưu cục bộ trên trình duyệt)</label>
+          <label class="block text-xs text-slate-700 mb-1">Personal Access Token (lưu cục bộ trên trình duyệt)</label>
           <input id="ghToken" type="password" placeholder="github_pat_..."
-            class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+            class="w-full px-3 py-2 rounded-lg themed-card border text-sm themed-focus" />
         </div>
         <div class="flex items-end gap-2">
           <button onclick="saveToken()"
-            class="w-full py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition">
+            class="w-full py-2 px-4 rounded-lg text-sm font-medium transition themed-accent-btn">
             Lưu Token
           </button>
           <button onclick="clearToken()" title="Xóa token khỏi trình duyệt"
@@ -62,54 +112,117 @@
       </div>
     </section>
 
+    <!-- Tùy chỉnh màu theo mục (áp dụng cho cả 2 trang) -->
+    <section class="themed-card border rounded-2xl p-6 space-y-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Tùy chỉnh màu giao diện (cả 2 trang)</h2>
+          <p class="text-xs text-slate-600">Chọn màu từng mục, xem trước ngay và lưu vào <code class="themed-surface px-1 py-0.5 rounded border">theme.json</code>.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="resetThemeColors()"
+            class="px-3.5 py-2 rounded-lg themed-card-footer border text-xs font-medium text-slate-800 hover:brightness-95 transition">
+            Mặc định
+          </button>
+          <button id="saveThemeBtn" type="button" onclick="saveThemeToGitHub()"
+            class="px-4 py-2 rounded-lg text-xs font-semibold transition themed-accent-btn">
+            Lưu màu
+          </button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 themed-card-footer p-4 rounded-xl border">
+        <label class="flex items-center justify-between gap-3 themed-card border rounded-xl p-3 cursor-pointer">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Màu nền trang</p>
+            <p id="hexBgPage" class="text-[11px] text-slate-500 font-mono">#effaf5</p>
+          </div>
+          <input id="colorBgPage" type="color" oninput="onColorInput()" class="w-10 h-10 rounded cursor-pointer border-0 bg-transparent" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 themed-card border rounded-xl p-3 cursor-pointer">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Màu thân thẻ</p>
+            <p id="hexBgCard" class="text-[11px] text-slate-500 font-mono">#ffffff</p>
+          </div>
+          <input id="colorBgCard" type="color" oninput="onColorInput()" class="w-10 h-10 rounded cursor-pointer border-0 bg-transparent" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 themed-card border rounded-xl p-3 cursor-pointer">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Màu chân thẻ</p>
+            <p id="hexBgCardFooter" class="text-[11px] text-slate-500 font-mono">#e6f4ee</p>
+          </div>
+          <input id="colorBgCardFooter" type="color" oninput="onColorInput()" class="w-10 h-10 rounded cursor-pointer border-0 bg-transparent" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 themed-card border rounded-xl p-3 cursor-pointer">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Màu viền</p>
+            <p id="hexBorderColor" class="text-[11px] text-slate-500 font-mono">#a7d7c5</p>
+          </div>
+          <input id="colorBorderColor" type="color" oninput="onColorInput()" class="w-10 h-10 rounded cursor-pointer border-0 bg-transparent" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 themed-card border rounded-xl p-3 cursor-pointer sm:col-span-2 lg:col-span-2">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Màu nhấn / nút chính</p>
+            <p id="hexAccentColor" class="text-[11px] text-slate-500 font-mono">#0d9488</p>
+          </div>
+          <input id="colorAccentColor" type="color" oninput="onColorInput()" class="w-10 h-10 rounded cursor-pointer border-0 bg-transparent" />
+        </label>
+      </div>
+      <p id="themeStatus" class="text-xs text-slate-600"></p>
+    </section>
+
     <!-- Form Upload -->
-    <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+    <section class="themed-card border rounded-2xl p-6 space-y-4 shadow-sm">
       <h2 class="text-base font-semibold text-slate-900">Tải lên công trình mới</h2>
 
       <form id="uploadForm" onsubmit="handleUpload(event)" class="grid md:grid-cols-2 gap-4">
         <div class="space-y-4">
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Tên công trình *</label>
+            <label class="block text-xs text-slate-700 mb-1">Tên công trình *</label>
             <input id="itemTitle" type="text" required placeholder="vd: Iron Farm 1.21 Siêu Tốc"
-              class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+              class="w-full px-3 py-2 rounded-lg themed-surface border text-sm themed-focus" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs text-slate-600 mb-1">Phiên bản Minecraft</label>
+              <label class="block text-xs text-slate-700 mb-1">Phiên bản Minecraft</label>
               <input id="itemVersion" type="text" placeholder="vd: 1.21.4"
-                class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+                class="w-full px-3 py-2 rounded-lg themed-surface border text-sm themed-focus" />
             </div>
             <div>
-              <label class="block text-xs text-slate-600 mb-1">Thẻ (cách nhau dấu phẩy)</label>
+              <label class="block text-xs text-slate-700 mb-1">Thẻ (cách nhau dấu phẩy)</label>
               <input id="itemTags" type="text" placeholder="vd: farm, iron, redstone"
-                class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+                class="w-full px-3 py-2 rounded-lg themed-surface border text-sm themed-focus" />
             </div>
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Mô tả ngắn</label>
+            <label class="block text-xs text-slate-700 mb-1">Mô tả ngắn</label>
             <textarea id="itemDesc" rows="2" placeholder="Ghi chú hướng đặt, kích thước hoặc lưu ý..."
-              class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600"></textarea>
+              class="w-full px-3 py-2 rounded-lg themed-surface border text-sm themed-focus"></textarea>
           </div>
         </div>
 
         <div class="space-y-4 flex flex-col justify-between">
           <div class="space-y-4">
             <div>
-              <label class="block text-xs text-slate-600 mb-1">File Schematic (.litematic) *</label>
+              <label class="block text-xs text-slate-700 mb-1">File Schematic (.litematic) *</label>
               <input id="itemFile" type="file" accept=".litematic" required
-                class="w-full text-sm text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-emerald-600/10 file:text-emerald-700 hover:file:bg-emerald-600/20 bg-white border border-slate-300 rounded-lg p-1.5" />
+                class="w-full text-sm text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium themed-card-footer file:text-slate-800 themed-surface border rounded-lg p-1.5" />
             </div>
             <div>
-              <label class="block text-xs text-slate-600 mb-1">Ảnh xem trước (PNG/JPG/WEBP - tùy chọn)</label>
+              <label class="block text-xs text-slate-700 mb-1">Ảnh xem trước (PNG/JPG/WEBP - tùy chọn)</label>
               <input id="itemImage" type="file" accept="image/*"
-                class="w-full text-sm text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 bg-white border border-slate-300 rounded-lg p-1.5" />
+                class="w-full text-sm text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium themed-card-footer file:text-slate-800 themed-surface border rounded-lg p-1.5" />
             </div>
           </div>
 
           <div class="flex items-center justify-between gap-4 pt-2">
             <span id="uploadProgress" class="text-xs text-amber-700"></span>
             <button id="submitBtn" type="submit"
-              class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold transition">
+              class="px-5 py-2.5 rounded-lg disabled:opacity-50 text-sm font-semibold transition themed-accent-btn">
               + Đăng lên GitHub
             </button>
           </div>
@@ -118,10 +231,10 @@
     </section>
 
     <!-- Danh sách quản lý, sửa & xóa -->
-    <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+    <section class="themed-card border rounded-2xl p-6 space-y-4 shadow-sm">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-semibold text-slate-900">Danh sách đã đăng (<span id="adminCount">0</span>)</h2>
-        <button onclick="loadSchematics(true)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs text-slate-700">
+        <button onclick="loadSchematics(true)" class="px-3 py-1.5 rounded-lg themed-card-footer border text-xs text-slate-700 hover:brightness-95">
           Làm mới
         </button>
       </div>
@@ -132,8 +245,8 @@
 
   <!-- Modal Sửa thông tin -->
   <div id="editModal" class="hidden fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+    <div class="themed-card border rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b pb-3">
         <h3 class="text-base font-semibold text-slate-900">Sửa thông tin công trình</h3>
         <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
       </div>
@@ -142,37 +255,37 @@
         <input id="editId" type="hidden" />
 
         <div>
-          <label class="block text-xs text-slate-600 mb-1">Tên công trình *</label>
+          <label class="block text-xs text-slate-700 mb-1">Tên công trình *</label>
           <input id="editTitle" type="text" required
-            class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+            class="w-full px-3 py-2 rounded-lg themed-surface border text-sm themed-focus" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Phiên bản Minecraft</label>
+            <label class="block text-xs text-slate-700 mb-1">Phiên bản Minecraft</label>
             <input id="editVersion" type="text"
-              class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+              class="w-full px-3 py-2 rounded-lg themed-surface border text-sm themed-focus" />
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Thẻ (cách nhau dấu phẩy)</label>
+            <label class="block text-xs text-slate-700 mb-1">Thẻ (cách nhau dấu phẩy)</label>
             <input id="editTags" type="text"
-              class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+              class="w-full px-3 py-2 rounded-lg themed-surface border text-sm themed-focus" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs text-slate-600 mb-1">Mô tả ngắn</label>
+          <label class="block text-xs text-slate-700 mb-1">Mô tả ngắn</label>
           <textarea id="editDesc" rows="3"
-            class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600"></textarea>
+            class="w-full px-3 py-2 rounded-lg themed-surface border text-sm themed-focus"></textarea>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" onclick="closeEditModal()"
-            class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+            class="px-4 py-2 rounded-lg themed-card-footer border text-slate-700 text-sm font-medium transition hover:brightness-95">
             Hủy
           </button>
           <button id="editSaveBtn" type="submit"
-            class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold transition">
+            class="px-4 py-2 rounded-lg disabled:opacity-50 text-sm font-semibold transition themed-accent-btn">
             Lưu thay đổi
           </button>
         </div>
@@ -181,6 +294,81 @@
   </div>
 
   <script>
+    const DEFAULT_THEME = {
+      bgPage: '#effaf5',
+      bgCard: '#ffffff',
+      bgCardFooter: '#e6f4ee',
+      borderColor: '#a7d7c5',
+      accentColor: '#0d9488'
+    };
+
+    let currentTheme = { ...DEFAULT_THEME };
+
+    function setColorInputsFromTheme(theme) {
+      currentTheme = { ...DEFAULT_THEME, ...(theme || {}) };
+      document.getElementById('colorBgPage').value = currentTheme.bgPage;
+      document.getElementById('colorBgCard').value = currentTheme.bgCard;
+      document.getElementById('colorBgCardFooter').value = currentTheme.bgCardFooter;
+      document.getElementById('colorBorderColor').value = currentTheme.borderColor;
+      document.getElementById('colorAccentColor').value = currentTheme.accentColor;
+
+      document.getElementById('hexBgPage').textContent = currentTheme.bgPage;
+      document.getElementById('hexBgCard').textContent = currentTheme.bgCard;
+      document.getElementById('hexBgCardFooter').textContent = currentTheme.bgCardFooter;
+      document.getElementById('hexBorderColor').textContent = currentTheme.borderColor;
+      document.getElementById('hexAccentColor').textContent = currentTheme.accentColor;
+    }
+
+    function applyTheme(theme) {
+      const merged = { ...DEFAULT_THEME, ...(theme || {}) };
+      const root = document.documentElement.style;
+      root.setProperty('--bg-page', merged.bgPage);
+      root.setProperty('--bg-card', merged.bgCard);
+      root.setProperty('--bg-card-footer', merged.bgCardFooter);
+      root.setProperty('--border-color', merged.borderColor);
+      root.setProperty('--accent-color', merged.accentColor);
+    }
+
+    function onColorInput() {
+      const next = {
+        bgPage: document.getElementById('colorBgPage').value,
+        bgCard: document.getElementById('colorBgCard').value,
+        bgCardFooter: document.getElementById('colorBgCardFooter').value,
+        borderColor: document.getElementById('colorBorderColor').value,
+        accentColor: document.getElementById('colorAccentColor').value
+      };
+      setColorInputsFromTheme(next);
+      applyTheme(next);
+      localStorage.setItem('lm_theme', JSON.stringify(next));
+    }
+
+    function resetThemeColors() {
+      setColorInputsFromTheme(DEFAULT_THEME);
+      applyTheme(DEFAULT_THEME);
+      localStorage.setItem('lm_theme', JSON.stringify(DEFAULT_THEME));
+      document.getElementById('themeStatus').textContent = 'Đã khôi phục màu mặc định (nhớ bấm "Lưu màu" để cập nhật cho khách).';
+    }
+
+    async function loadTheme() {
+      const cached = localStorage.getItem('lm_theme');
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          setColorInputsFromTheme(parsed);
+          applyTheme(parsed);
+        } catch (e) {}
+      }
+      try {
+        const res = await fetch(`theme.json?t=${Date.now()}`);
+        if (res.ok) {
+          const themeData = await res.json();
+          setColorInputsFromTheme(themeData);
+          applyTheme(themeData);
+          localStorage.setItem('lm_theme', JSON.stringify(themeData));
+        }
+      } catch (e) {}
+    }
+
     function parseEnvText(text) {
       const env = {};
       text.split(/\r?\n/).forEach(line => {
@@ -234,6 +422,7 @@
     }
 
     async function init() {
+      await loadTheme();
       await loadEnvConfig();
       document.getElementById('ghToken').value = config.token;
       document.getElementById('envRepoLabel').textContent =
@@ -246,7 +435,7 @@
       const badge = document.getElementById('authStatus');
       if (config.owner && config.repo && config.token) {
         badge.textContent = `Đã kết nối: ${config.owner}/${config.repo}`;
-        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-600/10 text-emerald-700 border border-emerald-600/20';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full border themed-accent-badge';
       } else if (config.owner && config.repo) {
         badge.textContent = 'Chưa nhập Token';
         badge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 border border-amber-500/20';
@@ -347,6 +536,41 @@
         counter++;
       }
       return candidate;
+    }
+
+    async function saveThemeToGitHub() {
+      if (!config.owner || !config.repo || !config.token) {
+        alert('Vui lòng kiểm tra .env và nhập Token trước khi lưu màu!');
+        return;
+      }
+
+      const btn = document.getElementById('saveThemeBtn');
+      const statusEl = document.getElementById('themeStatus');
+      btn.disabled = true;
+      statusEl.textContent = 'Đang lưu cấu hình màu lên GitHub...';
+
+      try {
+        let sha = null;
+        try {
+          const existing = await githubRequest('theme.json', 'GET');
+          sha = existing.sha;
+        } catch (e) {}
+
+        const body = {
+          message: 'Update theme.json',
+          content: utf8ToBase64(JSON.stringify(currentTheme, null, 2))
+        };
+        if (sha) body.sha = sha;
+
+        await githubRequest('theme.json', 'PUT', body);
+        localStorage.setItem('lm_theme', JSON.stringify(currentTheme));
+        statusEl.textContent = 'Đã lưu màu thành công! Cả 2 trang sẽ hiển thị màu mới.';
+      } catch (err) {
+        alert('Lỗi khi lưu màu: ' + err.message);
+        statusEl.textContent = '';
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function loadSchematics(forceApi = false) {
@@ -565,7 +789,7 @@
       document.getElementById('adminCount').textContent = schematics.length;
 
       if (schematics.length === 0) {
-        container.innerHTML = `<p class="py-6 text-sm text-slate-500 text-center">Chưa có công trình nào.</p>`;
+        container.innerHTML = `<p class="py-6 text-sm text-slate-600 text-center">Chưa có công trình nào.</p>`;
         return;
       }
 
@@ -573,11 +797,11 @@
         <div class="py-3.5 flex items-center justify-between gap-4">
           <div class="min-w-0">
             <p class="text-sm font-semibold text-slate-900 truncate">${item.title}</p>
-            <p class="text-xs text-slate-500 truncate">${item.version || ''} • ${item.fileSize || ''} • ${item.createdAt || ''}</p>
+            <p class="text-xs text-slate-600 truncate">${item.version || ''} • ${item.fileSize || ''} • ${item.createdAt || ''}</p>
           </div>
           <div class="shrink-0 flex items-center gap-2">
             <button onclick="openEditModal('${item.id}')"
-              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition">
+              class="px-3 py-1.5 rounded-lg themed-card-footer border text-slate-800 text-xs font-medium transition hover:brightness-95">
               Sửa
             </button>
             <button onclick="deleteItem('${item.id}')"
