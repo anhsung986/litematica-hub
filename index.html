@@ -50,6 +50,23 @@
   </main>
 
   <script>
+    function parseEnvText(text) {
+      const env = {};
+      text.split(/\r?\n/).forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) return;
+        const eqIdx = trimmed.indexOf('=');
+        if (eqIdx === -1) return;
+        const key = trimmed.slice(0, eqIdx).trim();
+        let val = trimmed.slice(eqIdx + 1).trim();
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+          val = val.slice(1, -1);
+        }
+        env[key] = val;
+      });
+      return env;
+    }
+
     function detectRepoFromUrl() {
       const host = window.location.hostname;
       const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -59,14 +76,27 @@
           repo: pathParts[0] || `${host.replace('.github.io', '')}.github.io`
         };
       }
-      return {
-        owner: localStorage.getItem('lm_owner') || '',
-        repo: localStorage.getItem('lm_repo') || ''
-      };
+      return { owner: '', repo: '' };
     }
 
-    const repoInfo = detectRepoFromUrl();
+    let repoInfo = { owner: '', repo: '' };
     let schematics = [];
+
+    async function loadEnvConfig() {
+      const fallback = detectRepoFromUrl();
+      try {
+        const res = await fetch(`.env?t=${Date.now()}`);
+        if (res.ok) {
+          const env = parseEnvText(await res.text());
+          repoInfo = {
+            owner: (env.GITHUB_OWNER || '').trim() || fallback.owner,
+            repo: (env.GITHUB_REPO || '').trim() || fallback.repo
+          };
+          return;
+        }
+      } catch (e) {}
+      repoInfo = fallback;
+    }
 
     async function loadSchematics() {
       const countEl = document.getElementById('totalCount');
@@ -143,7 +173,10 @@
       }).join('');
     }
 
-    loadSchematics();
+    (async () => {
+      await loadEnvConfig();
+      await loadSchematics();
+    })();
   </script>
 </body>
 </html>
