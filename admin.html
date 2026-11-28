@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị - Litematica Vault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-slate-900 min-h-screen font-sans">
+
+  <!-- Header -->
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-600/10 border border-emerald-600/30 flex items-center justify-center text-emerald-700 font-bold">
+          A
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-slate-900">Quản trị Litematica Vault</h1>
+          <p class="text-xs text-slate-500">Tải lên và quản lý file trực tiếp qua GitHub API</p>
+        </div>
+      </div>
+
+      <a href="index"
+        class="px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+        ← Xem trang chính
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- Cấu hình GitHub Token -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Kết nối GitHub</h2>
+          <p class="text-xs text-slate-500">Token chỉ lưu trên trình duyệt của bạn.</p>
+        </div>
+        <span id="authStatus" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Chưa kết nối</span>
+      </div>
+
+      <div class="grid md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Username</label>
+          <input id="ghOwner" type="text" placeholder="vd: anhsung986"
+            class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Tên Repository</label>
+          <input id="ghRepo" type="text" placeholder="vd: litematica-hub"
+            class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Personal Access Token</label>
+          <input id="ghToken" type="password" placeholder="github_pat_..."
+            class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="flex items-end gap-2">
+          <button onclick="saveConfig()"
+            class="w-full py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition">
+            Lưu kết nối
+          </button>
+          <button onclick="clearConfig()" title="Xóa token khỏi trình duyệt"
+            class="py-2 px-3 rounded-lg bg-slate-200 hover:bg-rose-600 text-slate-700 hover:text-white text-sm transition">
+            Xóa
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Form Upload -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+      <h2 class="text-base font-semibold text-slate-900">Tải lên công trình mới</h2>
+
+      <form id="uploadForm" onsubmit="handleUpload(event)" class="grid md:grid-cols-2 gap-4">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Tên công trình *</label>
+            <input id="itemTitle" type="text" required placeholder="vd: Iron Farm 1.21 Siêu Tốc"
+              class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Phiên bản Minecraft</label>
+              <input id="itemVersion" type="text" placeholder="vd: 1.21.4"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Thẻ (cách nhau dấu phẩy)</label>
+              <input id="itemTags" type="text" placeholder="vd: farm, iron, redstone"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Mô tả ngắn</label>
+            <textarea id="itemDesc" rows="2" placeholder="Ghi chú hướng đặt, kích thước hoặc lưu ý..."
+              class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm focus:outline-none focus:border-emerald-600"></textarea>
+          </div>
+        </div>
+
+        <div class="space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">File Schematic (.litematic) *</label>
+              <input id="itemFile" type="file" accept=".litematic" required
+                class="w-full text-sm text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-emerald-600/10 file:text-emerald-700 hover:file:bg-emerald-600/20 bg-white border border-slate-300 rounded-lg p-1.5" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Ảnh xem trước (PNG/JPG/WEBP - tùy chọn)</label>
+              <input id="itemImage" type="file" accept="image/*"
+                class="w-full text-sm text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 bg-white border border-slate-300 rounded-lg p-1.5" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 pt-2">
+            <span id="uploadProgress" class="text-xs text-amber-700"></span>
+            <button id="submitBtn" type="submit"
+              class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold transition">
+              + Đăng tải
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Danh sách quản lý & xóa -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-slate-900">Danh sách đã đăng (<span id="adminCount">0</span>)</h2>
+        <button onclick="loadSchematics(true)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs text-slate-700">
+          Làm mới
+        </button>
+      </div>
+      <div id="adminList" class="divide-y divide-slate-200"></div>
+    </section>
+
+  </main>
+
+  <script>
+    function detectRepoFromUrl() {
+      const host = window.location.hostname;
+      const pathParts = window.location.pathname.split('/').filter(Boolean);
+      if (host.endsWith('.github.io')) {
+        return {
+          owner: host.replace('.github.io', ''),
+          repo: pathParts[0] || `${host.replace('.github.io', '')}.github.io`
+        };
+      }
+      return { owner: '', repo: '' };
+    }
+
+    let config = {
+      owner: localStorage.getItem('lm_owner') || detectRepoFromUrl().owner,
+      repo: localStorage.getItem('lm_repo') || detectRepoFromUrl().repo,
+      token: localStorage.getItem('lm_token') || ''
+    };
+
+    let schematics = [];
+
+    function init() {
+      document.getElementById('ghOwner').value = config.owner;
+      document.getElementById('ghRepo').value = config.repo;
+      document.getElementById('ghToken').value = config.token;
+      updateAuthBadge();
+      loadSchematics();
+    }
+
+    function updateAuthBadge() {
+      const badge = document.getElementById('authStatus');
+      if (config.owner && config.repo && config.token) {
+        badge.textContent = `Đã kết nối: ${config.owner}/${config.repo}`;
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-600/10 text-emerald-700 border border-emerald-600/20';
+      } else {
+        badge.textContent = 'Chưa nhập Token';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      }
+    }
+
+    function saveConfig() {
+      config.owner = document.getElementById('ghOwner').value.trim();
+      config.repo = document.getElementById('ghRepo').value.trim();
+      config.token = document.getElementById('ghToken').value.trim();
+      localStorage.setItem('lm_owner', config.owner);
+      localStorage.setItem('lm_repo', config.repo);
+      localStorage.setItem('lm_token', config.token);
+      updateAuthBadge();
+      loadSchematics(true);
+    }
+
+    function clearConfig() {
+      localStorage.removeItem('lm_token');
+      config.token = '';
+      document.getElementById('ghToken').value = '';
+      updateAuthBadge();
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function utf8ToBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+
+    function base64ToUtf8(b64) {
+      return decodeURIComponent(escape(atob(b64)));
+    }
+
+    function sanitizeFileName(name) {
+      const cleaned = name.trim().replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_+/g, '_');
+      return cleaned || 'file';
+    }
+
+    function makeSlugId(title, existingIds) {
+      const baseSlug = title
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'schematic';
+
+      let candidate = baseSlug;
+      let i = 1;
+      while (existingIds.has(candidate)) {
+        candidate = `${baseSlug}-${i}`;
+        i++;
+      }
+      return candidate;
+    }
+
+    async function githubRequest(path, method = 'GET', body = null) {
+      const url = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${path}`;
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (config.token) headers['Authorization'] = `Bearer ${config.token}`;
+      const res = await fetch(url + (method === 'GET' ? `?t=${Date.now()}` : ''), {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : null
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    async function pathExists(repoPath) {
+      try {
+        await githubRequest(repoPath, 'GET');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function allocateUniquePath(folder, rawName) {
+      const safe = sanitizeFileName(rawName);
+      const dotIdx = safe.lastIndexOf('.');
+      const base = dotIdx > 0 ? safe.slice(0, dotIdx) : safe;
+      const ext = dotIdx > 0 ? safe.slice(dotIdx) : '';
+
+      let candidate = `${folder}/${base}${ext}`;
+      let counter = 1;
+      while (await pathExists(candidate)) {
+        candidate = `${folder}/${base}_${counter}${ext}`;
+        counter++;
+      }
+      return candidate;
+    }
+
+    async function loadSchematics(forceApi = false) {
+      try {
+        if (config.owner && config.repo && (forceApi || config.token)) {
+          try {
+            const res = await githubRequest('data.json', 'GET');
+            schematics = JSON.parse(base64ToUtf8(res.content));
+          } catch (e) {
+            if (e.message.includes('Not Found')) schematics = [];
+            else throw e;
+          }
+        } else {
+          const res = await fetch(`data.json?t=${Date.now()}`);
+          schematics = res.status === 404 ? [] : await res.json();
+        }
+      } catch (err) {
+        console.error(err);
+        schematics = [];
+      }
+      renderAdminList();
+    }
+
+    async function handleUpload(e) {
+      e.preventDefault();
+      if (!config.owner || !config.repo || !config.token) {
+        alert('Vui lòng nhập đầy đủ Username, Repo và Token trước!');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      const progress = document.getElementById('uploadProgress');
+      const title = document.getElementById('itemTitle').value.trim();
+      const version = document.getElementById('itemVersion').value.trim() || 'Mọi phiên bản';
+      const tags = document.getElementById('itemTags').value.split(',').map(t => t.trim()).filter(Boolean);
+      const desc = document.getElementById('itemDesc').value.trim();
+      const litematicFile = document.getElementById('itemFile').files[0];
+      const imageFile = document.getElementById('itemImage').files[0];
+
+      if (!litematicFile) return;
+
+      btn.disabled = true;
+      try {
+        const filePath = await allocateUniquePath('schematics', litematicFile.name);
+
+        progress.textContent = '1/3 Đang tải file .litematic lên cơ sở dữ liệu...';
+        const fileB64 = await fileToBase64(litematicFile);
+        await githubRequest(filePath, 'PUT', {
+          message: `Add schematic: ${title}`,
+          content: fileB64
+        });
+
+        let imagePath = '';
+        if (imageFile) {
+          progress.textContent = '2/3 Đang tải ảnh xem trước...';
+          const imgName = imageFile.name || 'preview.png';
+          imagePath = await allocateUniquePath('previews', imgName);
+          const imgB64 = await fileToBase64(imageFile);
+          await githubRequest(imagePath, 'PUT', {
+            message: `Add preview for: ${title}`,
+            content: imgB64
+          });
+        }
+
+        progress.textContent = '3/3 Đang cập nhật data.json...';
+        let currentList = [];
+        let dataSha = null;
+        try {
+          const existing = await githubRequest('data.json', 'GET');
+          dataSha = existing.sha;
+          currentList = JSON.parse(base64ToUtf8(existing.content));
+        } catch (err) {}
+
+        const existingIds = new Set(currentList.map(x => x.id));
+        const newItem = {
+          id: makeSlugId(title, existingIds),
+          title,
+          version,
+          tags,
+          desc,
+          filePath,
+          fileName: litematicFile.name,
+          fileSize: (litematicFile.size / 1024).toFixed(1) + ' KB',
+          imagePath,
+          createdAt: new Date().toLocaleDateString('vi-VN')
+        };
+
+        currentList.unshift(newItem);
+
+        const putBody = {
+          message: `Update data.json: add ${title}`,
+          content: utf8ToBase64(JSON.stringify(currentList, null, 2))
+        };
+        if (dataSha) putBody.sha = dataSha;
+
+        await githubRequest('data.json', 'PUT', putBody);
+
+        schematics = currentList;
+        renderAdminList();
+        document.getElementById('uploadForm').reset();
+        progress.textContent = 'Đăng thành công!';
+        setTimeout(() => progress.textContent = '', 5000);
+      } catch (err) {
+        alert('Lỗi khi đăng tải: ' + err.message);
+        progress.textContent = '';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteItem(id) {
+      if (!config.token) {
+        alert('Bạn cần nhập Token để xóa!');
+        return;
+      }
+      const item = schematics.find(x => x.id === id);
+      if (!item || !confirm(`Xóa vĩnh viễn "${item.title}" ?`)) return;
+
+      try {
+        try {
+          const fMeta = await githubRequest(item.filePath, 'GET');
+          await githubRequest(item.filePath, 'DELETE', {
+            message: `Delete file: ${item.fileName}`,
+            sha: fMeta.sha
+          });
+        } catch (e) {}
+
+        if (item.imagePath) {
+          try {
+            const imgMeta = await githubRequest(item.imagePath, 'GET');
+            await githubRequest(item.imagePath, 'DELETE', {
+              message: `Delete preview: ${item.title}`,
+              sha: imgMeta.sha
+            });
+          } catch (e) {}
+        }
+
+        const existing = await githubRequest('data.json', 'GET');
+        const updated = schematics.filter(x => x.id !== id);
+        await githubRequest('data.json', 'PUT', {
+          message: `Remove ${item.title} from data.json`,
+          content: utf8ToBase64(JSON.stringify(updated, null, 2)),
+          sha: existing.sha
+        });
+
+        schematics = updated;
+        renderAdminList();
+      } catch (err) {
+        alert('Lỗi khi xóa: ' + err.message);
+      }
+    }
+
+    function renderAdminList() {
+      const container = document.getElementById('adminList');
+      document.getElementById('adminCount').textContent = schematics.length;
+
+      if (schematics.length === 0) {
+        container.innerHTML = `<p class="py-6 text-sm text-slate-500 text-center">Chưa có công trình nào.</p>`;
+        return;
+      }
+
+      container.innerHTML = schematics.map(item => `
+        <div class="py-3.5 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-slate-900 truncate">${item.title}</p>
+            <p class="text-xs text-slate-500 truncate">${item.version || ''} • ${item.fileSize || ''} • ${item.createdAt || ''}</p>
+          </div>
+          <button onclick="deleteItem('${item.id}')"
+            class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-600/10 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-medium transition">
+            Xóa
+          </button>
+        </div>
+      `).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>
+                
